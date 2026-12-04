@@ -27,6 +27,11 @@
  *                            clamping the sum, so an axis counts only while its
  *                            keys are not held (Forward/Backward, Strafe
  *                            Left/Right): the command stays in the game's range.
+ *                            The game then holds the sum to what its own
+ *                            controls can make (patches/0009): moving and
+ *                            strafing at once, each is at most 37 (-38 below
+ *                            zero), as the game scales a keyboard's or a
+ *                            joystick's diagonal to 3/4.
  *   Turn                     an angle delta, -32768..32767 (1/65536 turn),
  *                            added to what the turn keys give; positive
  *                            turns right (the command's angleturn negated)

@@ -1,0 +1,48 @@
+diff --git a/src/g_game.c b/src/g_game.c
+--- a/src/g_game.c
++++ b/src/g_game.c
+@@ -906,6 +906,28 @@
+ static fixed_t sidemove[2] = {25<<FRACBITS>>16, 50<<FRACBITS>>16}; // faster!
+ static fixed_t angleturn[3] = {640, 1280, 320}; // + slow turn
+ 
++// An external driver's movement (I_BaseTiccmd) is added to the command as
++// exact values, after the cap and the scaling below, so it is held here to what
++// the game's own controls can make: each of forward and side at most
++// MAXPLMOVE, and when both are non-zero (unless the game forces strafing, as
++// in analog mode) at most what the 3/4 scaling leaves of MAXPLMOVE: 37, and
++// -38 below zero as FixedMul rounds down. A keyboard or joystick reaches every
++// value in that range, so movement that is already possible is left as it is.
++static void G_LimitMovement(ticcmd_t *cmd, boolean forcestrafe)
++{
++	INT32 hi = MAXPLMOVE, lo = -MAXPLMOVE;
++	INT32 forward = cmd->forwardmove, side = cmd->sidemove;
++
++	if (!forcestrafe && forward && side)
++	{
++		hi = FixedMul(MAXPLMOVE, 3*FRACUNIT/4);
++		lo = FixedMul(-MAXPLMOVE, 3*FRACUNIT/4);
++	}
++
++	cmd->forwardmove = (SINT8)min(max(forward, lo), hi);
++	cmd->sidemove = (SINT8)min(max(side, lo), hi);
++}
++
+ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics)
+ {
+ 	boolean forcestrafe = false;
+@@ -1201,6 +1223,7 @@
+ 
+ 	cmd->forwardmove = (SINT8)(cmd->forwardmove + forward);
+ 	cmd->sidemove = (SINT8)(cmd->sidemove + side);
++	G_LimitMovement(cmd, forcestrafe);
+ 
+ 	if (cv_analog.value) {
+ 		cmd->angleturn = (INT16)(thiscam->angle >> 16);
+@@ -1507,6 +1530,7 @@
+ 
+ 	cmd->forwardmove = (SINT8)(cmd->forwardmove + forward);
+ 	cmd->sidemove = (SINT8)(cmd->sidemove + side);
++	G_LimitMovement(cmd, forcestrafe);
+ 
+ 	if (player->bot == 1) {
+ 		if (!player->powers[pw_tailsfly] && (cmd->forwardmove || cmd->sidemove || cmd->buttons))

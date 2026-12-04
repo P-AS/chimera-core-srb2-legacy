@@ -153,8 +153,12 @@ weapon.
 
 ### Analog
 
-The axes set exact values. Forward Move and Side Move (-50 to 50) count only while their buttons are not held. Turn
-and Aim range from -32768 to 32767; Aim at 0 leaves the game's own look.
+The axes set exact values. Forward Move and Side Move (-50 to 50) count only while their buttons are not held. The
+movement is held to what the game's own keyboard and joystick can make: when the character moves forward or back and
+strafes in the same tic, the game scales both down to 3/4, so each is then limited to 37 (or -38, as the game rounds
+down). A movie that asks for more, such as 50 forward and 50 to the side, gets 37 and 37, as a player pressing both
+keys would. In analog mode, and in the other cases where SRB2 forces strafing, nothing is scaled. Turn and Aim range
+from -32768 to 32767; Aim at 0 leaves the game's own look.
 
 | Input | TAStudio header |
 |---|---|
