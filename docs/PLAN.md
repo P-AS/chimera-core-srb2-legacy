@@ -67,9 +67,7 @@ shape, Game State, the gate and CI. What changed, and why:
     process differ so; the SRB2 core's Greenflower shows none). `tests/engine-gpu-states.py` counts a picture as
     the straight run's within 16 differing pixels. Its teeth were watched: with the rebuild disabled, the reopen
     differs in 252350 pixels a frame and the rewind makes no rebuild. The game is not touched (the sound and the
-    state are the software run's). Legacy's menus are shorter: the gate compares the character select at step 250
-    (2.2: 300). With these, both GPU checks pass, and the character select is the software renderer's to the
-    pixel.
+    state are the software run's). With these, the GPU check passes.
 - **MIDI**: the SRB2 core's FM player is kept (Music Preference MIDI; `MU_MID` is the type Legacy's `s_sound.c`
   knows, where 2.2 had `MU_MID_EX`). Its rationale changes: SRB2 Legacy's own builds play MIDI through plain
   SDL_mixer (2.8.1 on Windows: the system's synthesizer or Timidity), whose sound differs by machine, so no
@@ -303,8 +301,8 @@ differently: a movie made in OpenGL will not sync". (Chimera has no way for a co
 but its log.) The GL headers both builds compile against are `waterbox/compat/GL/`: Mesa's `gl.h` and the
 seven `glext.h` names and `GLchar` the renderer uses. A project saved with `renderer` `opengl` reads as
 software now (Chimera takes an unknown option as the default). The gate's `opengl` leg checks the warning and
-that the run is software's; the `engine` leg compares the GPU's character select with software's (the same
-picture to the pixel at 320x200). What follows of 8a is the record.
+that the run is software's. (The `engine` leg also compared the GPU's character select with software's, to catch
+mistakes in `gl_compat.c`; removed 2026-12-13 with that file.) What follows of 8a is the record.
 
 **`HWRENDER` is in both builds**, and changes nothing in software: the native reference built with it and the
 guest built without it gave the same Greenflower run (1000 steps: picture, sound, state). The native reference
