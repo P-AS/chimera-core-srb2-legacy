@@ -148,7 +148,13 @@
 #                the straight run, within a few seam pixels (SRB2 Legacy batches
 #                polygons by the driver's texture names: see
 #                tests/engine-gpu-states.py, whose teeth - the core built
-#                without the rebuild - were watched failing)
+#                without the rebuild - were watched failing); and Chimera's turbo
+#                states check (chimera-run --check-turbo-states): Greenflower's
+#                run played to tics 300, 600 and 900 drawing every frame and
+#                drawing none, as Chimera's Turbo seek runs frames, stores
+#                the same bytes at each. Its teeth - the picture buffer
+#                allocated as ordinary memory instead of alloc_invisible - were
+#                watched failing, with 258,016 bytes different at every tic
 #   time         the machine's clock is its own: a 300 ms host stall mid-run
 #                changes nothing, native and sandbox; its teeth - on the host's
 #                clock the same stall changes the run
@@ -171,6 +177,7 @@ done
 # from the link's own folder
 [ -d "$data" ] || { echo "no data folder at $data (-d; waterbox/fetch-data.sh makes one)" >&2; exit 1; }
 data="$(cd "$data" && pwd)"
+[ -z "$bundle" ] || bundle="$(cd "$bundle" && pwd)"
 
 native="$root/build/native/run-native"
 wbxhost="$root/build/native/run-wbx"
@@ -739,6 +746,26 @@ if [ -n "$bundle" ]; then
 	"450 steps ($nl lag)"*) pass "engine: Chimera's engine ($which) opens the package and runs the menus into a new game: $e" ;;
 	*) bad "engine: '$e' (run-native's lag: $nl)" ;;
 	esac
+
+	# A Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same frames
+	# drawn (Chimera's check; the picture handed out is in no state). The
+	# project is Greenflower Zone Act 1's run, made as Chimera's New Project
+	# makes one.
+	tp="$root/build/gate/turbo"
+	rm -rf "$tp"; mkdir -p "$tp"
+	python3 -I "$tests/make-chimera-movie.py" "$here/waterbox.config" "$tests/gfz1-run.txt" 1000 > "$tp/gfz1.txt"
+	tfw=""
+	for f in $firmware; do tfw="$tfw --firmware $f=$data/$f"; done
+	# shellcheck disable=SC2086
+	if "$bundle/dll/chimera-run" --new-project "$tp/p.chimeraProject" "$root/build/gate/package/srb2legacy.chimeraCore" --movie "$tp/gfz1.txt" \
+		--settings '{"warp": "1", "resolution": "320x200"}' $tfw > "$tp/new.out" 2>&1 \
+		&& ( cd "$tp" && "$bundle/dll/chimera-run" --project "$tp/p.chimeraProject" "$root/build/gate/package/srb2legacy.chimeraCore" $tfw \
+			--check-turbo-states 300,600,900 ) > "$tp/turbo.out" 2>&1; then
+		pass "engine: states stored at tics 300, 600 and 900 of Greenflower's run are the same bytes drawn or not (chimera-run --check-turbo-states: $(grep '^turbo-states: ' "$tp/turbo.out" | sed 's/^turbo-states: //'))"
+	else
+		bad "engine: turbo states: $(grep -m1 '^turbo-states frame .*differs' "$tp/turbo.out") $(grep -m1 '^chimera-run: ' "$tp/new.out" "$tp/turbo.out")"
+	fi
 
 	# opengl-hw: the renderer through Chimera's GPU bridge, where this machine
 	# gives the engine a context (none: SKIP, it is the machine's, not the
