@@ -44,6 +44,12 @@
 #                Its teeth - 30 with 30, which a player can make, is left as it
 #                is and is not the keys' run (without the patch the 50 and 50
 #                run is not the keys' run either)
+#   world        the Objects and Level memory areas (srb2-world.c), read by the
+#                property table: the player among the objects with Game State's
+#                position, momentum and angle, each object in the same slot a
+#                step later, MAP01's lines and sectors as zones.dta has them;
+#                the same native, sandboxed and rerecorded. Its teeth - Object.X
+#                and Object.Y swapped in the table does not pass
 #   properties   the Game State domain, read by its property table as Chimera
 #                reads it (RAM Watch, Lua's game.get): on Greenflower's movie
 #                the player's position, momentum, angle and speed are what the
@@ -321,6 +327,30 @@ for c in "axes keys" "mixed keys" "back-axes back-keys"; do
 done
 [ "$(lim legal)" != "$(lim keys)" ] && pass "movement limits teeth: 30 and 30 is left as it is, not the keys' run" \
 	|| bad "movement limits teeth: 30 and 30 played as the keys - the leg cannot tell runs apart"
+
+# ---- world: the Objects and Level memory areas, read by the property table.
+# They hold the player where Game State has it, and Greenflower Zone Act 1's
+# lines as the map file has them; an object keeps its slot and ID from one
+# step to the next; native, sandboxed and rerecorded give the same bytes.
+# Teeth: Object.X and Object.Y swapped in the table does not pass.
+g="$root/build/gate"
+for n in 300 301; do
+	nat gfz1 -n $n -p 0 --input "$tests/gfz1-run.txt" --world "$g/world-$n" --game-state "$g/world-$n.state" >/dev/null
+done
+box gfz1 -n 301 -p 0 --input "$tests/gfz1-run.txt" --world "$g/world-box" >/dev/null
+box gfz1 -n 301 -p 0 --input "$tests/gfz1-run.txt" --rerecord --world "$g/world-re" >/dev/null
+r="$(python3 "$tests/check-world.py" "$g/world-300" "$g/world-301" "$data/zones.dta" 2>&1 || true)"
+if [ "${r#ok}" != "$r" ] && cmp -s "$g/world-301.objects" "$g/world-box.objects" && cmp -s "$g/world-301.level" "$g/world-box.level" \
+	&& cmp -s "$g/world-301.objects" "$g/world-re.objects" && cmp -s "$g/world-301.level" "$g/world-re.level"; then
+	pass "world: $r; native == sandbox == rerecord"
+else
+	bad "world: $r (or the areas differ native, sandboxed, rerecorded)"
+fi
+r="$(python3 "$tests/check-world.py" "$g/world-300" "$g/world-301" "$data/zones.dta" --swap "Object.X" "Object.Y" 2>&1 || true)"
+case "$r" in
+FAIL*) pass "world teeth: Object.X and Object.Y swapped in the table: $r" ;;
+*) bad "world teeth: Object.X and Object.Y swapped in the table still passed: $r" ;;
+esac
 
 # ---- properties: the Game State domain, by its property table
 g="$root/build/gate"

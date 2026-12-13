@@ -1,0 +1,14 @@
+diff --git a/src/p_mobj.h b/src/p_mobj.h
+--- a/src/p_mobj.h
++++ b/src/p_mobj.h
+@@ -372,6 +372,10 @@ typedef struct mobj_s
+ 
+ 	boolean resetinterp; // if true, some fields should not be interpolated (see R_InterpolateMobjState implementation)
+ 
++	// An external driver's (Chimera's core) own: the number it gave this object
++	// (0: none yet) and where it lists it. The game never reads these.
++	UINT32 chimera_id, chimera_slot;
++
+ 	// WARNING: New fields must be added separately to savegame and Lua.
+ } mobj_t;
+ 
