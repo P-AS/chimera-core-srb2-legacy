@@ -663,13 +663,9 @@ uploads `srb2legacy-<sha>`.
 linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 - since both CPUs' packages are built for them. Chimera refuses
 a package that lists none, and `publish-core.sh` refuses an aarch64 package whose `runsOn` names no aarch64 system.
 
-**Dev builds, this repository's own** (user-decided, 2026-11-09): Chimera's main made publishing nightly-only on
-2026-11-05 (09d87d78a), and this core followed (a824541), but its author still uses a build of every push. So the
-`publish-dev` job, on a green push to main (or Actions > Run workflow with kind `dev`), runs `.github/publish-dev.sh`
-(the SRB2 core's, the same file): it deletes the `dev` pre-release and its tag, makes it again at the commit, never
-Latest, and uploads both packages, named as a nightly's, and `lua/tasinfo-srb2-legacy.lua`. Its notes are a
-nightly's, with Chimera's `european-time.py` and `release-changes.py` (sparse checkout of `tools`), and say it is
-replaced.
+**No more dev builds** (2026-12-13, ported from the SRB2 core): the rolling `dev` pre-release made at every push
+to main (back since 2026-11-09, when Chimera had already stopped publishing them) is no longer needed. The
+`publish-dev` job and `.github/publish-dev.sh` are removed; only nightlies are published.
 
 **CPU names** (2026-11-09): the same Chimera commit names a package's CPU `x86_64` or `aarch64`, not `x64` or
 `arm64`, and `publish-core.sh` refuses the old names - the nightlies of 2026-11-07 to 2026-11-09 failed on it. The
