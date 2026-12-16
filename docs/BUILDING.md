@@ -300,7 +300,9 @@ Usage: `run-gate.sh [-d <SRB2 Legacy data folder>] [-m <miniBox dir>] [-c <Chime
   `opengl-hw`: with no GPU bridge offered it must warn and be the software
   renderer's run; where the machine gives the engine a GL context, through
   the bridge, Greenflower Zone Act 1 drawn as recorded, and the picture
-  right again after a rewind and a reopen. With no context
+  right again after a rewind and a reopen, the renderer's OpenGL object
+  numbers no higher after 20 loads, and two loads of one state saving the
+  same bytes. With no context
   that part is a `SKIP` line. Without `-c` the leg does not run.
 
 ### Chimera's contract tests
