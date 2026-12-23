@@ -153,12 +153,18 @@ weapon.
 
 ### Analog
 
-The axes set exact values. Forward Move and Side Move (-50 to 50) count only while their buttons are not held. The
-movement is held to what the game's own keyboard and joystick can make: when the character moves forward or back and
-strafes in the same tic, the game scales both down to 3/4, so each is then limited to 37 (or -38, as the game rounds
-down). A movie that asks for more, such as 50 forward and 50 to the side, gets 37 and 37, as a player pressing both
-keys would. In analog mode, and in the other cases where SRB2 forces strafing, nothing is scaled. Turn and Aim range
-from -32768 to 32767; Aim at 0 leaves the game's own look.
+The axes set exact values, and the game treats them as its own devices: Forward Move and Side Move as a stick, Turn and
+Aim as a mouse. So its own rules hold for them, and they cannot do what no player could:
+
+- **Forward Move and Side Move** (-50 to 50) count only while their buttons are not held. When the character moves forward
+  or back and strafes in the same tic, the game scales both down to 3/4, as it does for a player pressing both keys: 50
+  forward and 50 to the side become 37 and 37, and 30 and 30 become 22 and 22. In 2D levels, while sliding, while
+  climbing and in the other cases where SRB2 forces strafing, nothing is scaled.
+- **Turn** (-32768 to 32767, 65536 is a full turn) turns the camera. Where SRB2's mouse moves the player sideways instead
+  (sliding in a water current such as the water slides of Deep Sea Zone, climbing, analog mode), so does Turn: 80 on Turn
+  is 20 on Side Move, up to 50.
+- **Aim** (-32768 to 32767) is the pitch to look at, as with the mouse while Toggle Mouselook is held. Center View levels
+  it. At 0 the game's own look is left alone.
 
 | Input | TAStudio header |
 |---|---|

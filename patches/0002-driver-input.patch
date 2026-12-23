@@ -1,0 +1,67 @@
+diff --git a/src/g_game.c b/src/g_game.c
+index bf4b004b..b45beb5d 100644
+--- a/src/g_game.c
++++ b/src/g_game.c
+@@ -916,9 +916,22 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics)
+ 	static boolean keyboard_look; // true if lookup/down using keyboard
+ 	static boolean resetdown; // don't cam reset every frame
+ 	static boolean joyaiming; // check the last frame's value if we need to reset the camera
++	INT32 driverforward, driverside, driverturn, driverlook; // an external driver's controls
+ 
+ 	G_CopyTiccmd(cmd, I_BaseTiccmd(), 1); // empty, or external driver
+ 
++	// An external driver (I_BaseTiccmd) gives a movement, a turn and a pitch to
++	// look at. They are not left in the command, where they would come after the
++	// game's own rules: they go in below where the devices are read, as one more
++	// stick and one more mouse, and the game does with them what it does with
++	// those.
++	driverforward = cmd->forwardmove;
++	driverside = cmd->sidemove;
++	driverturn = -cmd->angleturn; // positive is right, as the mouse's
++	driverlook = (INT32)((UINT32)cmd->aiming << 16); // 0: it does not look
++	cmd->forwardmove = cmd->sidemove = 0;
++	cmd->angleturn = cmd->aiming = 0;
++
+ 	// why build a ticcmd if we're paused?
+ 	// Or, for that matter, if we're being reborn.
+ 	if (paused || P_AutoPause() || (gamestate == GS_LEVEL && player->playerstate == PST_REBORN))
+@@ -932,6 +945,8 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics)
+ 	turnleft = PLAYER1INPUTDOWN(gc_turnleft);
+ 	mouseaiming = (PLAYER1INPUTDOWN(gc_mouseaiming)) ^
+ 		(cv_chasecam.value ? cv_chasefreelook.value : cv_alwaysfreelook.value);
++	if (driverlook) // the driver looks with its mouse, as with this control held
++		mouseaiming = true;
+ 	analogjoystickmove = cv_usejoystick.value && !Joystick.bGamepadStyle;
+ 	gamepadjoystickmove = cv_usejoystick.value && Joystick.bGamepadStyle;
+ 
+@@ -1121,6 +1136,10 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics)
+ 
+ 			// looking up/down
+ 			localaiming += (mlooky<<19)*player_invert*screen_invert;
++
++			// the driver's mouse moves as far as its pitch
++			if (driverlook)
++				localaiming = driverlook;
+ 		}
+ 
+ 		axis = JoyAxis(AXISLOOK);
+@@ -1157,12 +1176,17 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics)
+ 	if (!mouseaiming && cv_mousemove.value)
+ 		forward += mousey;
+ 
++	// the driver's stick, before the game's own limits below
++	forward += driverforward;
++	side += driverside;
++
++	// the driver's mouse turns by 8 for a step of the real one's
+ 	if (cv_analog.value ||
+ 		(!demoplayback && (player->climbing
+ 		|| (player->pflags & PF_SLIDING)))) // Analog for mouse
+-		side += mousex*2;
++		side += mousex*2 + driverturn/4;
+ 	else
+-		cmd->angleturn = (INT16)(cmd->angleturn - (mousex*8));
++		cmd->angleturn = (INT16)(cmd->angleturn - (mousex*8) - driverturn);
+ 
+ 	mousex = mousey = mlooky = 0;
+ 

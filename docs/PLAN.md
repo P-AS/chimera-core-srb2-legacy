@@ -149,8 +149,9 @@ What follows is the SRB2 core's record, corrected where the fork changed it.
 
 - `0001-loop-for-the-host.patch`: `D_SRB2Loop` in two parts, `D_SRB2LoopSetup()` and `D_RunFrame()`, for a host
   that runs the loop itself.
-- `0002-driver-aiming.patch`: a non-zero aiming in the base tic command (`I_BaseTiccmd`, the external driver's)
-  sets the look pitch (`localaiming`); `G_BuildTiccmd` otherwise overwrites it with its own look state.
+- `0002-driver-input.patch`: the movement, turn and pitch in the base tic command (`I_BaseTiccmd`, the external
+  driver's) go in where `G_BuildTiccmd` reads its devices, the movement as one more stick and the turn and the
+  pitch as one more mouse, so the game's own rules hold for them.
 - `0003-maxvid-overridable.patch`: `MAXVIDWIDTH`/`MAXVIDHEIGHT` overridable by a build (the core's: 3840x2160).
 - `0004-all-maps-available.patch`: `menu_allmapsavailable`, which an external driver sets to list every
   map on the level platters as available, visited or locked or not (Unlock All Maps).
@@ -451,10 +452,11 @@ A movie row is **SRB2's own keyboard plus four axes**:
   driver"), the command `G_BuildTiccmd` starts from: Forward Move and Side Move (-50..50), Turn (an angle delta
   in 1/65536 turns, added to the turn keys'; positive turns right), Aim (the look pitch; positive looks down,
   as a stick's Y; 0 leaves the game's own look). Both are the command's negated (its angle counter-clockwise,
-  its pitch up). The game adds
-  its keys' movement to the base without clamping the sum, so a movement axis counts only while its keys are
-  not held. `G_BuildTiccmd` overwrites the command's aiming with its own look state (which springs back to
-  level), so **patch 0002** lets a non-zero base aiming set the pitch.
+  its pitch up). A movement axis counts only while its keys are not held. The game would add the base to its
+  finished command, past its own rules (the 3/4 it scales a diagonal to, the mouse that moves the player
+  sideways in a water slide), and overwrites its aiming. So **patch 0002** takes the driver's values out of the
+  base and hands them in where `G_BuildTiccmd` reads its devices: the movement as one more stick, the turn and
+  the pitch as one more mouse.
 - `FrameAdvance`'s mask is the first 64 buttons; `SetButton` and `SetAxis` the rest; `GetButtonName`/
   `GetAxisName` name them, in the controller's order (for the declaration, and the harnesses' `--input`).
 - Not yet: player 2 (splitscreen), text entry (a name, the console), the joystick-style analog
